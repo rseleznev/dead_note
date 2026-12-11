@@ -1,21 +1,24 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
+	"net/http"
+	"bytes"
+	"time"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
-	"time"
+	
 
 	"github.com/google/uuid"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 const (
-	symsStub50 string = "testtesttesttesttesttesttesttesttesttesttesttestte"
-	symsStub300 string = "testtesttesttesttesttesttesttesttesttesttesttesttetesttesttesttesttesttesttesttesttesttesttesttesttetesttesttesttesttesttesttesttesttesttesttesttesttetesttesttesttesttesttesttesttesttesttesttesttesttetesttesttesttesttesttesttesttesttesttesttesttesttetesttesttesttesttesttesttesttesttesttesttesttestte"
-	symsStub2000 string = "testtesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttestesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttest"
+	symsStub50 string = "😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈"
+	symsStub300 string = "😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈"
+	symsStub2000 string = "😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈😈"
 	imageFormStart string = "------WebKitFormBoundaryly8Y9LGTN0b0mtcm\nContent-Disposition: form-data; name=\"image\"; filename=\"cat.jpg\"\nContent-Type: image/jpeg\n\n"
 	imageFormEnd string = "\n------WebKitFormBoundaryly8Y9LGTN0b0mtcm--"
 )
@@ -26,14 +29,10 @@ var (
 	token string = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl92ZXJzaW9uIjoxLCJpc3MiOiJiYWxhbmNlIiwic3ViIjoiNTciLCJleHAiOjE3OTY2Njc1NTUsImlhdCI6MTc5NjU4MTE1NX0.FxVbVEJIBrxaF85whQf76OH_jd--RZlqrWH8f0fmHN0"
 	
 	projectId int // = 46
-
-	runsMade int
-	requestsMade int
-	tokenRefreshesMade int
-	pauseTimeIncreasesMade int
-	errorsOccurred int
 	
 	pauseTime time.Duration = time.Minute * 1
+
+	metrics *metricsResponse
 )
 
 type LoginRequest struct {
@@ -85,12 +84,43 @@ type CreateProjectMessageRequest struct {
 	ClientId string `json:"clientID"`
 }
 
-type MetricsResponse struct {
-	RunsMade int `json:"runsMade"`
-	RequestsMade int `json:"requestsMade"`
-	TokenRefreshesMade int `json:"tokenRefreshesMade"`
-	PauseTimeIncreasesMade int `json:"pauseTimeIncreasesMade"`
-	ErrorsOccurred int `json:"errorsOccurred"`
+type metricsResponse struct {
+	runsMade  prometheus.Counter
+	requestsMade prometheus.Counter
+	tokenRefreshesMade prometheus.Counter
+	pauseTimeIncreasesMade prometheus.Counter
+	pauseTime prometheus.Gauge
+	errorsOccurred prometheus.Counter
+}
+
+func NewMetrics(reg prometheus.Registerer) {
+	metrics = &metricsResponse{
+		runsMade: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "runs_made",
+			Help: "Amount of runs made from last restart",
+		}),
+		requestsMade: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "requests_made",
+			Help: "Amount of requests made from last restart",
+		}),
+		tokenRefreshesMade: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "token_refreshes_made",
+			Help: "Amount of token refreshes made from last restart",
+		}),
+		pauseTimeIncreasesMade: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "pause_time_increases_made",
+			Help: "Amount of pause time increses made from last restart",
+		}),
+		pauseTime: prometheus.NewGauge(prometheus.GaugeOpts{
+			Name: "pause_time",
+			Help: "Current pause time between runs",
+		}),
+		errorsOccurred: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "errors_occurred",
+			Help: "Amount of errors occurred from last restart",
+		}),
+	}
+	reg.MustRegister(metrics.runsMade)
 }
 
 func main() {
@@ -101,42 +131,14 @@ func main() {
 	email = os.Args[1]
 	password = os.Args[2]
 
-	http.HandleFunc("/metrics", metricsHandler)
+	reg := prometheus.NewRegistry()
+	NewMetrics(reg)
+	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{Registry: reg}))
+	go http.ListenAndServe(":8080", nil)
 	fmt.Fprintf(os.Stdout, "%s INFO: metrics handler up \n", time.Now().Format(time.DateTime))
 	
 	login()
 	run()
-}
-
-func metricsHandler(w http.ResponseWriter, r *http.Request) {
-	if (r.RemoteAddr != "127.0.0.1:") {
-		w.WriteHeader(http.StatusForbidden)
-		fmt.Fprintf(os.Stdout, "%s INFO: metrics: got unexpected request from %s \n", time.Now().Format(time.DateTime), r.RemoteAddr)
-		return
-	}
-	if (r.Method != "GET") {
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprintf(os.Stdout, "%s INFO: metrics: got unexpected request method %s \n", time.Now().Format(time.DateTime), r.Method)
-		return
-	}
-
-	response := MetricsResponse{
-		RunsMade: runsMade,
-		RequestsMade: requestsMade,
-		TokenRefreshesMade: tokenRefreshesMade,
-		PauseTimeIncreasesMade: pauseTimeIncreasesMade,
-		ErrorsOccurred: errorsOccurred,
-	}
-	data, err := json.Marshal(&response)
-	if (err != nil) {
-		w.WriteHeader(http.StatusInternalServerError)
-		fmt.Fprintf(os.Stderr, "%s ERROR: metrics: failed to serialize response \n", time.Now().Format(time.DateTime))
-		errorsOccurred++
-		return
-	}
-	w.Write(data)
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(os.Stdout, "%s INFO: metrics: served request \n", time.Now().Format(time.DateTime))
 }
 
 func login() {
@@ -172,7 +174,8 @@ func login() {
 		os.Exit(1)
 	}
 	setToken(respData.Token)
-	tokenRefreshesMade++
+	metrics.tokenRefreshesMade.Inc()
+	metrics.requestsMade.Inc()
 	fmt.Fprintf(os.Stdout, "%s INFO: login: token refreshed \n", time.Now().Format(time.DateTime))
 }
 
@@ -228,14 +231,15 @@ func run() {
 	n = copy(image[i:], []byte(imageFormEnd))
 	i += n;
 
-	for j := 0; j < 1; j++ {
-		createProject(createProjectData)
-		writeMessage(writeMessageData)
-		uploadImage(image[:i])
-		uploadImage(image[:i])
-		uploadImage(image[:i])
+	for {
+		createProject(createProjectData) // 1.4 Kb
+		writeMessage(writeMessageData) // 8 Kb
+		uploadImage(image[:i]) // 2.9 Mb
+		uploadImage(image[:i]) // 2.9 Mb
+		uploadImage(image[:i]) // 2.9 Mb
+		// 9 Mb
 
-		runsMade++
+		metrics.runsMade.Inc()
 		fmt.Fprintf(os.Stdout, "%s INFO: run: made a run \n", time.Now().Format(time.DateTime))
 		time.Sleep(pauseTime)
 	}
@@ -259,18 +263,19 @@ func createProject(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: createProject: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode != 401) {
+		if (resp.StatusCode == 401) {
 			fmt.Fprintf(os.Stdout, "%s INFO: createProject: refreshing token... \n", time.Now().Format(time.DateTime))
-			errorsOccurred++
+			metrics.errorsOccurred.Inc()
 			login()
 			continue
 		}
 		if (resp.StatusCode != 200) {
 			if (resp.StatusCode == 429) {
 				fmt.Fprintf(os.Stdout, "%s INFO: createProject: increasing pause time... \n", time.Now().Format(time.DateTime))
-				errorsOccurred++
+				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
-				pauseTimeIncreasesMade++
+				metrics.pauseTimeIncreasesMade.Inc()
+				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
 			}
@@ -296,7 +301,7 @@ func createProject(data []byte) {
 
 	req.Body.Close()
 	resp.Body.Close()
-	requestsMade++
+	metrics.requestsMade.Inc()
 }
 
 func writeMessage(data []byte) {
@@ -317,18 +322,19 @@ func writeMessage(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: writeMessage: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode != 401) {
+		if (resp.StatusCode == 401) {
 			fmt.Fprintf(os.Stdout, "%s INFO: writeMessage: refreshing token... \n", time.Now().Format(time.DateTime))
-			errorsOccurred++
+			metrics.errorsOccurred.Inc()
 			login()
 			continue
 		}
 		if (resp.StatusCode != 200) {
 			if (resp.StatusCode == 429) {
 				fmt.Fprintf(os.Stdout, "%s INFO: writeMessage: increasing pause time... \n", time.Now().Format(time.DateTime))
-				errorsOccurred++
+				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
-				pauseTimeIncreasesMade++
+				metrics.pauseTimeIncreasesMade.Inc()
+				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
 			}
@@ -341,7 +347,7 @@ func writeMessage(data []byte) {
 
 	req.Body.Close()
 	resp.Body.Close()
-	requestsMade++
+	metrics.requestsMade.Inc()
 }
 
 func uploadImage(data []byte) {
@@ -363,18 +369,19 @@ func uploadImage(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: uploadImage: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode != 401) {
+		if (resp.StatusCode == 401) {
 			fmt.Fprintf(os.Stdout, "%s INFO: uploadImage: refreshing token... \n", time.Now().Format(time.DateTime))
-			errorsOccurred++
+			metrics.errorsOccurred.Inc()
 			login()
 			continue
 		}
 		if (resp.StatusCode != 201) {
 			if (resp.StatusCode == 429) {
 				fmt.Fprintf(os.Stdout, "%s INFO: uploadImage: increasing pause time... \n", time.Now().Format(time.DateTime))
-				errorsOccurred++
+				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
-				pauseTimeIncreasesMade++
+				metrics.pauseTimeIncreasesMade.Inc()
+				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
 			}
@@ -387,7 +394,7 @@ func uploadImage(data []byte) {
 
 	req.Body.Close()
 	resp.Body.Close()
-	requestsMade++
+	metrics.requestsMade.Inc()
 }
 
 func getToken() string {
