@@ -263,14 +263,15 @@ func createProject(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: createProject: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode == 401) {
-			fmt.Fprintf(os.Stdout, "%s INFO: createProject: refreshing token... \n", time.Now().Format(time.DateTime))
-			metrics.errorsOccurred.Inc()
-			login()
-			continue
-		}
 		if (resp.StatusCode != 200) {
-			if (resp.StatusCode == 429) {
+			switch (resp.StatusCode) {
+			case 401:
+				fmt.Fprintf(os.Stdout, "%s INFO: createProject: refreshing token... \n", time.Now().Format(time.DateTime))
+				metrics.errorsOccurred.Inc()
+				login()
+				continue
+
+			case 429:
 				fmt.Fprintf(os.Stdout, "%s INFO: createProject: increasing pause time... \n", time.Now().Format(time.DateTime))
 				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
@@ -278,9 +279,11 @@ func createProject(data []byte) {
 				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
+
+			default:
+				fmt.Fprintf(os.Stderr, "%s ERROR: createProject: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
+				os.Exit(1)
 			}
-			fmt.Fprintf(os.Stderr, "%s ERROR: createProject: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
-			os.Exit(1)
 		}
 
 		break
@@ -322,14 +325,15 @@ func writeMessage(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: writeMessage: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode == 401) {
-			fmt.Fprintf(os.Stdout, "%s INFO: writeMessage: refreshing token... \n", time.Now().Format(time.DateTime))
-			metrics.errorsOccurred.Inc()
-			login()
-			continue
-		}
-		if (resp.StatusCode != 200) {
-			if (resp.StatusCode == 429) {
+		if (resp.StatusCode != 201) {
+			switch (resp.StatusCode) {
+			case 401:
+				fmt.Fprintf(os.Stdout, "%s INFO: writeMessage: refreshing token... \n", time.Now().Format(time.DateTime))
+				metrics.errorsOccurred.Inc()
+				login()
+				continue
+
+			case 429:
 				fmt.Fprintf(os.Stdout, "%s INFO: writeMessage: increasing pause time... \n", time.Now().Format(time.DateTime))
 				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
@@ -337,9 +341,11 @@ func writeMessage(data []byte) {
 				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
+
+			default:
+				fmt.Fprintf(os.Stderr, "%s ERROR: writeMessage: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
+				os.Exit(1)	
 			}
-			fmt.Fprintf(os.Stderr, "%s ERROR: writeMessage: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
-			os.Exit(1)
 		}
 
 		break
@@ -369,14 +375,15 @@ func uploadImage(data []byte) {
 			fmt.Fprintf(os.Stderr, "%s ERROR: uploadImage: failed httpClient.Do() \n", time.Now().Format(time.DateTime))
 			os.Exit(1)
 		}
-		if (resp.StatusCode == 401) {
-			fmt.Fprintf(os.Stdout, "%s INFO: uploadImage: refreshing token... \n", time.Now().Format(time.DateTime))
-			metrics.errorsOccurred.Inc()
-			login()
-			continue
-		}
 		if (resp.StatusCode != 201) {
-			if (resp.StatusCode == 429) {
+			switch (resp.StatusCode) {
+			case 401:
+				fmt.Fprintf(os.Stdout, "%s INFO: uploadImage: refreshing token... \n", time.Now().Format(time.DateTime))
+				metrics.errorsOccurred.Inc()
+				login()
+				continue
+
+			case 429:
 				fmt.Fprintf(os.Stdout, "%s INFO: uploadImage: increasing pause time... \n", time.Now().Format(time.DateTime))
 				metrics.errorsOccurred.Inc()
 				pauseTime += time.Minute * 5
@@ -384,9 +391,11 @@ func uploadImage(data []byte) {
 				metrics.pauseTime.Set(float64(pauseTime))
 				time.Sleep(pauseTime)
 				continue
+
+			default:
+				fmt.Fprintf(os.Stderr, "%s ERROR: uploadImage: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
+				os.Exit(1)	
 			}
-			fmt.Fprintf(os.Stderr, "%s ERROR: uploadImage: bad status code: %d \n", time.Now().Format(time.DateTime), resp.StatusCode)
-			os.Exit(1)
 		}
 
 		break
